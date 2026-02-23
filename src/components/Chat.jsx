@@ -1,13 +1,12 @@
-import { useState } from "react"
-import { messages as mockMessages } from "../services/mockApi.js"
+import { useState, useRef, useEffect, useContext } from "react"
+import { ChatContext } from "../context/ChatContext.jsx"
 
 const Chat = () => {
   const [text, setText] = useState("")
-  const [messages, setMessages] = useState(mockMessages)
+  const chatBodyRef = useRef(null)
 
-  // manipular el input
+  const { selectedUser } = useContext(ChatContext)
 
-  // enviar el mensaje
   const handleChangeText = (event) => {
     setText(event.target.value)
   }
@@ -18,7 +17,6 @@ const Chat = () => {
     }
   }
 
-  // crear el obj
   const sendMessage = () => {
 
     if (text.length === 0) {
@@ -28,45 +26,51 @@ const Chat = () => {
     const currentTime = new Date()
     const newMessage = {
       id: messages.length + 1,
-      author: "Fernando",
+      author: "Ana",
       time: currentTime.getHours() + ":" + currentTime.getMinutes(),
       text: text
     }
-
-    setMessages([...messages, newMessage])
     setText("")
   }
-  // agregar el obj a mi lista de mensajes
+
+  useEffect(() => {
+    if (chatBodyRef.current) {
+      chatBodyRef.current.scrollTop = chatBodyRef.current.scrollHeight
+    }
+  }, [])
+
+  if (!selectedUser) {
+    return (
+      <section className="chat-cont-empty">
+        <p className="chat-empty">Selecciona un contacto para empezar a conversar</p>
+      </section>
+    )
+  }
 
   return (
     <section className="chat">
       <header>
-        <h2>Fernando Fernández</h2>
-        <p>Última conexión: hace 5 minutos</p>
+        <h2>{selectedUser.firstName} {selectedUser.lastName}</h2>
+        <p>{selectedUser.address.country}</p>
       </header>
-      <div className="chat-body">
+      <div className="chat-body" ref={chatBodyRef}>
         {
-          messages.map((message) => <div key={message.id} className={`message ${message.author === "Fernando" ? "me" : "received"}`}>
+          selectedUser.messages.map((message) => <div key={message.id} className={`message ${message.author === "Ana" ? "me" : "received"}`}>
             <p><b>{message.author}</b>: {message.text}</p>
             <p className="timestamp">{message.time}</p>
           </div>)
         }
-
-
-        
       </div>
       <div className="chat-input">
         <input
           type="text"
-          placeholder="Escribí un mensaje..."
+          placeholder="Escribe un mensaje..."
           onChange={handleChangeText}
           onKeyDown={handleKeyDown}
           value={text}
         />
-        <button onClick={ sendMessage }>Enviar</button>
+        <button onClick={sendMessage}>Enviar</button>
       </div>
-
-
     </section>
   )
 }

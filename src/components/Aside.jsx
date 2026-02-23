@@ -1,36 +1,23 @@
-import { useEffect, useState } from "react"
-// import { users } from "../services/mockApi.js"
+import { useContext, useEffect, useState } from "react"
+import { ChatContext } from "../context/ChatContext"
 
 const Aside = () => {
   const [search, setSearch] = useState("")
-  const [users, setUsers] = useState([])
 
-  const fetchingData = async () => {
-    try {
-      const response = await fetch("https://dummyjson.com/users")
+  const { users, handleSelectedUser } = useContext(ChatContext)
 
-      if (!response.ok) {
-        alert("No se encuentra lo que pedis :(")
-        return
-      }
-
-      const data = await response.json()
-
-      setUsers(data.users)
-    } catch (error) {
-      console.log(error.message)
-    }
+      const handleChange = (event) => {
+        setSearch(event.target.value)
   }
 
-  useEffect(() => {
-    fetchingData()
-  }, [])
+    const filteredUsers = users.filter((user) => {
+      const fullName = `${user.firstName} ${user.lastName}`
+      return fullName.toLowerCase().includes(search.toLowerCase())
+  })
 
-  const handleChange = (event) => {
-    setSearch(event.target.value)
+  const handleClick = (id) => {
+    handleSelectedUser(id)
   }
-
-  const filteredUsers = users.filter((user) => user.firstName.toLowerCase().includes(search.toLowerCase()))
 
   return (
     <aside>
@@ -42,7 +29,7 @@ const Aside = () => {
       <ul>
         {
           filteredUsers.map((user) => (
-            <li key={user.id}>
+            <li key={user.id} onClick={() => handleClick(user.id)}>
               <img src={user.image} alt="" />
               <div>
                 {user.firstName} {user.lastName}
